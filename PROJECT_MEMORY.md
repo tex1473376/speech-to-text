@@ -14,7 +14,7 @@
 - **ฮาร์ดแวร์เครื่องทดลอง:** Windows 11, i5-14500 (14C), RAM 16 GB, ไม่มี GPU NVIDIA (Intel UHD 770)
 - **คำสั่งสำคัญ:**
   - **หน้าเว็บ:** `cd C:\oag_exp && node server.js` → http://127.0.0.1:5173
-  - **ทดสอบ API:** `node C:\oag_exp\scripts\smoke-test.js` (ผ่าน 22/22)
+  - **ทดสอบ API:** `node C:\oag_exp\scripts\smoke-test.js` (ผ่าน 28/28)
   - **CLI:** `.\scripts\transcribe.ps1 -InputPath .\input\sample01.mp3 -Summary`
   - **วัดความแม่นยำ:** `node scripts\evaluate.js <ref.txt> <hyp.txt>`
 
@@ -37,7 +37,8 @@
 - `scripts/evaluate.js` : CER (ค่าเริ่มต้น) / WER (`--spaces`)
 - `scripts/glossary.json` : ข้อเสนอแก้คำ (ไม่แก้ข้อความอัตโนมัติ)
 - `scripts/lib/keywords.js` : สกัดคำสำคัญแบบ maximal repeated substring (ไม่ต้องตัดคำ)
-- `scripts/smoke-test.js` : ทดสอบ API end-to-end (22 checks)
+- `scripts/smoke-test.js` : ทดสอบ API end-to-end (28 checks)
+- `scripts/setup.ps1` : ติดตั้งครั้งแรก (โหลด ffmpeg/whisper/โมเดล + junction `C:\oag_exp`) — ข้อความ ASCII ทั้งไฟล์ ไม่ต้องใช้ BOM
 
 ### ข้อมูล/ไบนารี
 - `bin/ffmpeg/bin/ffmpeg.exe|ffprobe.exe`, `bin/whisper/whisper-cli.exe` (portable)
@@ -47,7 +48,7 @@
 
 ## 3. สถานะปัจจุบัน (Current Status)
 
-- **กำลังทำอยู่ (In Progress):** ไม่มีงานค้าง — รอบนี้ปิดงานครบ
+- **กำลังทำอยู่ (In Progress):** เตรียม GitHub เสร็จในเครื่องแล้ว — รอผู้ใช้รัน `gh auth login` ครั้งเดียว แล้วสร้าง repo Private + push ให้ทันที
 - **สิ่งที่ทำเสร็จแล้วล่าสุด (Recently Completed):**
   - [x] อ่านและสรุป TOR (WER ≤10%, 8,000 ชม./เดือน, Diarization, Summary 3 ระดับ, Web Portal, 10.45 ลบ., 270 วัน)
   - [x] ติดตั้ง ffmpeg + whisper-cli + โมเดล large-v3-q5_0 (portable, offline)
@@ -55,11 +56,13 @@
   - [x] สคริปต์ postprocess / summarize / evaluate / glossary / keywords
   - [x] **Web UI ครบวงจร**: อัปโหลด → คิว+SSE → ข้อความ+player → ผู้สนทนา → สรุป (extractive + Ollama) → ส่งออก
   - [x] Speaker diarization เชิงสัญญาณ (F0 + log-mel + k-means) พร้อม forceK 2–4 และคำเตือนใน UI
-  - [x] `scripts/smoke-test.js` ผ่าน 22/22 (upload/diarize/speakers/delete-while-running/export/audio-range/AI summary)
+  - [x] `scripts/smoke-test.js` ผ่าน 28/28 (upload/diarize/speakers/delete-while-running/corrections/export/audio-range/AI summary)
   - [x] ตรวจ UI จริงในเบราว์เซอร์ (แก้บั๊ก `[hidden]` ถูก `display:flex` ทับ, toolbar ตกบรรทัด)
   - [x] งานไฟล์เต็มผ่านเว็บครบ: `bkvv` 746 วิ ใน 1,055 วิ (0.71x RT, 175 segments, conf 90.9%, diar k=2 q=0.576, F0 sep 1.62×) และ `uxea` 949 วิ
   - [x] ETA คำนวณจาก % จริงของ whisper (`lib/pipeline.js`) + บันทึกความเร็วงานที่เสร็จเพื่อประมาณคิว (`queue.recordSpeed`)
   - [x] แก้บั๊ก route DELETE (`sub === '/'` ต้องเป็น `''`) — ปุ่มลบงานเคยใช้ไม่ได้เลย; เพิ่มกลไกลบงานขณะประมวลผล (`deletedIds` ใน server.js) และคืนค่า `meta` ใน response ของ `/diarize`
+  - [x] **แก้คำผิด**: ดับเบิลคลิกแก้ข้อความตรงช่วง → diff หาคู่คำ (แตกสตริงย่อยหลายระดับสำหรับไทย) → ถามแทนทุกจุดแบบเลือกได้ (radio รายกลุ่ม) → แผง "รายการคำที่แก้ไข" + ไฮไลต์ + เลิกทำ (snapshot) · API `/corrections/preview|apply|revert` + `/segments/text` · เก็บ `originalText` ทุกช่วงที่แก้, JSON export มีประวัติครบ · ทดสอบ UI จริงครบวงจร
+  - [x] **เตรียม GitHub**: ติดตั้ง Git 2.56 + GitHub CLI 2.106 ผ่าน winget ให้แล้ว · `git init` + commit แรกในเครื่อง (`main`) · `.gitignore` กันข้อมูลงาน/ไฟล์เสียง/ไบนารี/โมเดลทุกชนิด (จับได้ว่าเคยมี MP3 ต้นฉบับ 11 MB ที่ root ถูก stage — ถอดออกและเพิ่มกฎ `/*.mp3` ฯลฯ แล้ว) · `scripts/setup.ps1` + README ส่วนติดตั้ง · จำลอง clone ไปTemp: ไม่มีข้อมูลติดไป, เซิร์ฟเวอร์จาก clone ถอดไฟล์ 20 วิสำเร็จ · **เหลือเฉพาะ `gh auth login` ของผู้ใช้** เพื่อสร้าง repo Private `oag-speech-to-text-prototype` + push
 - **งานถัดไป (Next Steps):**
   - [ ] สร้างข้อความอ้างอิง (ground truth) 10–20 นาที แล้ววัด CER จริงเทียบเกณฑ์ ≤10%
   - [ ] ขยาย `scripts/glossary.json` ด้วยศัพท์จากสำนวนจริง (ชื่อมาตรา, หน่วยงาน, คำเรียกคู่ความ)
@@ -86,3 +89,4 @@
 13. Python ในเครื่องเป็น 3.15 (ใหม่เกินไป) → หลีกเลี่ยง torch/pyannote บนเครื่องนี้ ใช้ Node/PowerShell แทน
 14. **Routing ใน server.js:** regex จับ `sub` เป็น `''` สำหรับ `/api/jobs/:id` (ไม่ใช่ `'/'`) — DELETE เคยพังเงียบเพราะจุดนี้ ต้องทดสอบด้วย smoke-test เสมอเมื่อแก้ route
 15. **งานค้างใน data/jobs:** ตอนนี้มีงานซ้ำจากทดสอบจริง (`uxea` done, `83mj` canceled, ไฟล์เสียงไฟล์เดียวกัน) — ลบผ่านปุ่ม "ลบงานนี้" ในเว็บได้เลย ไม่ต้องลบโฟลเดอร์เอง
+16. **Git:** commit ในเครื่องแล้ว (branch `main`, identity โลคอลชั่วคราว `oag-prototype@localhost` — ตั้ง `git config user.name/email` จริงก่อน push ครั้งแรก) · `gh` ยังไม่ล็อกอิน ต้องรัน `gh auth login` ก่อนสร้าง repo · ไฟล์ MP3 ที่ root โปรเจกต์ยังวางอยู่ (ถูก ignore แล้ว ไม่เข้า repo) ย้ายเข้า `input/` หรือลบได้ตามสะดวก · ตรวจ `git status` ทุกครั้งก่อน commit ห้ามมีสื่อ/data ปน
