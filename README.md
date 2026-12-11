@@ -1,4 +1,4 @@
-# AI Speech-to-Text Prototype (OAG) — สภาพแวดล้อมทดลอง
+#Speech-to-Text Prototype
 
 ชุดทดลองถอดเสียงภาษาไทยแบบ Offline ทั้งหมด (ไม่มีการส่งข้อมูลออกนอกเครื่อง) ด้วย
 `whisper.cpp` (CPU) + `ffmpeg` + สคริปต์จัดรูปแบบผลลัพธ์ภาษาไทย
