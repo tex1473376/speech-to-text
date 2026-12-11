@@ -48,7 +48,7 @@
 
 ## 3. สถานะปัจจุบัน (Current Status)
 
-- **กำลังทำอยู่ (In Progress):** เตรียม GitHub เสร็จในเครื่องแล้ว — รอผู้ใช้รัน `gh auth login` ครั้งเดียว แล้วสร้าง repo Private + push ให้ทันที
+- **กำลังทำอยู่ (In Progress):** ไม่มีงานค้าง — push ขึ้น GitHub เรียบร้อย (repo ปัจจุบันเป็น Public ผู้ใช้พิจารณาตั้งเป็น Private เองถ้าต้องการ)
 - **สิ่งที่ทำเสร็จแล้วล่าสุด (Recently Completed):**
   - [x] อ่านและสรุป TOR (WER ≤10%, 8,000 ชม./เดือน, Diarization, Summary 3 ระดับ, Web Portal, 10.45 ลบ., 270 วัน)
   - [x] ติดตั้ง ffmpeg + whisper-cli + โมเดล large-v3-q5_0 (portable, offline)
@@ -62,7 +62,8 @@
   - [x] ETA คำนวณจาก % จริงของ whisper (`lib/pipeline.js`) + บันทึกความเร็วงานที่เสร็จเพื่อประมาณคิว (`queue.recordSpeed`)
   - [x] แก้บั๊ก route DELETE (`sub === '/'` ต้องเป็น `''`) — ปุ่มลบงานเคยใช้ไม่ได้เลย; เพิ่มกลไกลบงานขณะประมวลผล (`deletedIds` ใน server.js) และคืนค่า `meta` ใน response ของ `/diarize`
   - [x] **แก้คำผิด**: ดับเบิลคลิกแก้ข้อความตรงช่วง → diff หาคู่คำ (แตกสตริงย่อยหลายระดับสำหรับไทย) → ถามแทนทุกจุดแบบเลือกได้ (radio รายกลุ่ม) → แผง "รายการคำที่แก้ไข" + ไฮไลต์ + เลิกทำ (snapshot) · API `/corrections/preview|apply|revert` + `/segments/text` · เก็บ `originalText` ทุกช่วงที่แก้, JSON export มีประวัติครบ · ทดสอบ UI จริงครบวงจร
-  - [x] **เตรียม GitHub**: ติดตั้ง Git 2.56 + GitHub CLI 2.106 ผ่าน winget ให้แล้ว · `git init` + commit แรกในเครื่อง (`main`) · `.gitignore` กันข้อมูลงาน/ไฟล์เสียง/ไบนารี/โมเดลทุกชนิด (จับได้ว่าเคยมี MP3 ต้นฉบับ 11 MB ที่ root ถูก stage — ถอดออกและเพิ่มกฎ `/*.mp3` ฯลฯ แล้ว) · `scripts/setup.ps1` + README ส่วนติดตั้ง · จำลอง clone ไปTemp: ไม่มีข้อมูลติดไป, เซิร์ฟเวอร์จาก clone ถอดไฟล์ 20 วิสำเร็จ · **เหลือเฉพาะ `gh auth login` ของผู้ใช้** เพื่อสร้าง repo Private `oag-speech-to-text-prototype` + push
+  - [x] **เตรียม GitHub**: ติดตั้ง Git 2.56 + GitHub CLI 2.106 ผ่าน winget ให้แล้ว · `git init` + commit แรกในเครื่อง (`main`) · `.gitignore` กันข้อมูลงาน/ไฟล์เสียง/ไบนารี/โมเดลทุกชนิด (จับได้ว่าเคยมี MP3 ต้นฉบับ 11 MB ที่ root ถูก stage — ถอดออกและเพิ่มกฎ `/*.mp3` ฯลฯ แล้ว) · `scripts/setup.ps1` + README ส่วนติดตั้ง · จำลอง clone ไปTemp: ไม่มีข้อมูลติดไป, เซิร์ฟเวอร์จาก clone ถอดไฟล์ 20 วิสำเร็จ · push ขึ้น repo จริงของผู้ใช้แล้ว (ดูรายการถัดไป)
+  - [x] Push ขึ้น GitHub แล้วที่ `https://github.com/tex1473376/speech-to-text.git` (branch `main`, HEAD `721ea35` ตรงกับโลคอล) ผ่าน Git Credential Manager — **repo ตอนนี้เป็น Public** (ตรวจแบบไม่ล็อกอินตอบ 200) เนื้อหาใน repo สแกนแล้วไม่มีข้อมูลงานจริง แต่ถ้าต้องการ Private ให้เปลี่ยนใน Settings ของ repo เอง
 - **งานถัดไป (Next Steps):**
   - [ ] สร้างข้อความอ้างอิง (ground truth) 10–20 นาที แล้ววัด CER จริงเทียบเกณฑ์ ≤10%
   - [ ] ขยาย `scripts/glossary.json` ด้วยศัพท์จากสำนวนจริง (ชื่อมาตรา, หน่วยงาน, คำเรียกคู่ความ)
@@ -89,4 +90,4 @@
 13. Python ในเครื่องเป็น 3.15 (ใหม่เกินไป) → หลีกเลี่ยง torch/pyannote บนเครื่องนี้ ใช้ Node/PowerShell แทน
 14. **Routing ใน server.js:** regex จับ `sub` เป็น `''` สำหรับ `/api/jobs/:id` (ไม่ใช่ `'/'`) — DELETE เคยพังเงียบเพราะจุดนี้ ต้องทดสอบด้วย smoke-test เสมอเมื่อแก้ route
 15. **งานค้างใน data/jobs:** ตอนนี้มีงานซ้ำจากทดสอบจริง (`uxea` done, `83mj` canceled, ไฟล์เสียงไฟล์เดียวกัน) — ลบผ่านปุ่ม "ลบงานนี้" ในเว็บได้เลย ไม่ต้องลบโฟลเดอร์เอง
-16. **Git:** commit ในเครื่องแล้ว (branch `main`, identity โลคอลชั่วคราว `oag-prototype@localhost` — ตั้ง `git config user.name/email` จริงก่อน push ครั้งแรก) · `gh` ยังไม่ล็อกอิน ต้องรัน `gh auth login` ก่อนสร้าง repo · ไฟล์ MP3 ที่ root โปรเจกต์ยังวางอยู่ (ถูก ignore แล้ว ไม่เข้า repo) ย้ายเข้า `input/` หรือลบได้ตามสะดวก · ตรวจ `git status` ทุกครั้งก่อน commit ห้ามมีสื่อ/data ปน
+16. **Git:** origin = `https://github.com/tex1473376/speech-to-text.git`, branch `main` track origin แล้ว · identity ของ 2 commits แรกเป็นแบบชั่วคราว (`oag-prototype@localhost`) — ถ้าต้องการชื่อจริงให้ตั้ง `git config user.name/email` ไว้ใช้กับ commits ถัดไป (แก้ย้อนหลังต้อง force-push) · repo ตอนนี้ **Public** ระวังอย่า commit ข้อมูลงานจริงลงไป แม้จะ private ในอนาคตก็ตาม · ไฟล์ MP3 ที่ root โปรเจกต์ยังวางอยู่ (ถูก ignore แล้ว ไม่เข้า repo) ย้ายเข้า `input/` หรือลบได้ตามสะดวก · ตรวจ `git status` ทุกครั้งก่อน commit ห้ามมีสื่อ/data ปน
