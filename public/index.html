@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>ระบบถอดเสียงอัตโนมัติ · สำนักงานอัยการสูงสุด</title>
+<link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <div class="seal">
+      <svg viewBox="0 0 48 48" aria-hidden="true">
+        <path d="M24 3 6 11v13c0 11 7.6 18.6 18 21 10.4-2.4 18-10 18-21V11L24 3z" fill="none" stroke="currentColor" stroke-width="2.4"/>
+        <path d="M16 24h16M24 16v16" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>
+      </svg>
+    </div>
+    <div class="brand-text">
+      <h1>ระบบถอดเสียงอัตโนมัติ</h1>
+      <p>AI Speech-to-Text · สำนักงานอัยการสูงสุด · ประมวลผลภายในหน่วยงาน</p>
+    </div>
+  </div>
+  <div class="chips" id="statusChips">
+    <span class="chip" id="chipQueue">คิว: ว่าง</span>
+    <span class="chip" id="chipModel">โมเดล: กำลังตรวจสอบ…</span>
+    <span class="chip" id="chipAi">AI สรุป: กำลังตรวจสอบ…</span>
+  </div>
+</header>
+
+<main class="layout">
+  <aside class="sidebar">
+    <section class="card">
+      <h2 class="card-title">อัปโหลดไฟล์เสียง</h2>
+      <div class="dropzone" id="dropzone" tabindex="0" role="button" aria-label="เลือกไฟล์เสียง">
+        <svg viewBox="0 0 24 24" class="dz-icon" aria-hidden="true">
+          <path d="M12 16V4m0 0L7 9m5-5 5 5M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <p class="dz-main">ลากไฟล์มาวาง หรือคลิกเพื่อเลือก</p>
+        <p class="dz-sub">WAV · FLAC · MP3 · M4A · MP4 · OGG — ไม่เกิน 800 MB</p>
+        <input type="file" id="fileInput" accept=".wav,.flac,.mp3,.m4a,.mp4,.ogg,.opus,.aac,.wma,.mov,.mkv,.webm,audio/*,video/*" hidden />
+      </div>
+
+      <div class="file-summary" id="fileSummary" hidden>
+        <div class="file-row">
+          <span class="file-name" id="fileName"></span>
+          <span class="file-size" id="fileSize"></span>
+        </div>
+        <button class="btn ghost small" id="clearFile" type="button">เปลี่ยนไฟล์</button>
+      </div>
+
+      <label class="field">
+        <span>ชื่อเรื่อง / เลขสำนวน</span>
+        <input type="text" id="titleInput" placeholder="เช่น สอบปากคำพยาน คดีอาญา 1/2569" maxlength="120" />
+      </label>
+
+      <label class="field">
+        <span>ภาษา</span>
+        <select id="languageInput">
+          <option value="th">ไทย (แนะนำ)</option>
+          <option value="en">อังกฤษ</option>
+          <option value="auto">ตรวจจับอัตโนมัติ</option>
+        </select>
+      </label>
+
+      <button class="btn primary block" id="startBtn" type="button" disabled>เริ่มถอดเสียง</button>
+      <p class="hint">ประมวลผลในเครื่องนี้เท่านั้น · ไม่มีการส่งข้อมูลออกอินเทอร์เน็ต</p>
+      <div class="upload-progress" id="uploadProgress" hidden>
+        <div class="bar"><i></i></div>
+        <span class="upload-pct">0%</span>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-head">
+        <h2 class="card-title">งานล่าสุด</h2>
+        <button class="btn ghost small" id="refreshJobs" type="button">รีเฟรช</button>
+      </div>
+      <ul class="job-list" id="jobList">
+        <li class="empty">ยังไม่มีงาน</li>
+      </ul>
+    </section>
+  </aside>
+
+  <section class="content" id="content">
+    <div class="empty-state" id="emptyState">
+      <div class="empty-art">🎧</div>
+      <h2>เริ่มต้นด้วยการอัปโหลดไฟล์เสียง</h2>
+      <p>ระบบจะถอดความภาษาไทยพร้อมระบุเวลา ผู้สนทนา และสร้างสรุปเนื้อหาให้โดยอัตโนมัติ</p>
+      <ul class="feature-list">
+        <li><strong>ถอดความแม่นยำ</strong> พร้อมเวลาทุกช่วงคำพูด</li>
+        <li><strong>แยกผู้สนทนา</strong> ด้วยการวิเคราะห์โทนเสียง (แก้ไขได้ด้วยมือ)</li>
+        <li><strong>สรุป 2 ระดับ</strong> สกัดข้อความ และ AI ภายในเครื่อง</li>
+        <li><strong>ส่งออก</strong> SRT · VTT · TXT · JSON · Markdown</li>
+      </ul>
+    </div>
+
+    <div class="job-view" id="jobView" hidden>
+      <div class="result-head">
+        <div class="result-title">
+          <h2 id="jobTitle">—</h2>
+          <div class="meta-chips" id="metaChips"></div>
+        </div>
+        <div class="result-actions">
+          <button class="btn ghost small" id="cancelBtn" type="button" hidden>ยกเลิกงาน</button>
+          <button class="btn danger small" id="deleteBtn" type="button">ลบงานนี้</button>
+        </div>
+      </div>
+
+      <div class="progress-card" id="progressCard" hidden>
+        <div class="progress-row">
+          <span class="stage" id="stageText">รอคิว</span>
+          <span class="pct" id="pctText">0%</span>
+        </div>
+        <div class="bar"><i id="progressBar"></i></div>
+        <p class="eta" id="etaText"></p>
+      </div>
+
+      <div class="player-card" id="playerCard" hidden>
+        <audio id="player" controls preload="metadata"></audio>
+        <div class="player-note">คลิกเวลาที่ข้อความเพื่อกระโดดไปยังช่วงนั้น</div>
+      </div>
+
+      <nav class="tabs" id="tabs" hidden>
+        <button class="tab active" data-tab="transcript">ข้อความ</button>
+        <button class="tab" data-tab="speakers">ผู้สนทนา</button>
+        <button class="tab" data-tab="summary">สรุปเนื้อหา</button>
+        <button class="tab" data-tab="export">ส่งออก</button>
+      </nav>
+
+      <div class="tab-panels" id="tabPanels" hidden>
+        <div class="panel active" data-panel="transcript">
+          <div class="toolbar">
+            <input type="search" id="searchInput" placeholder="ค้นหาคำในข้อความ…" />
+            <label class="switch"><input type="checkbox" id="flagOnly" /> <span>แสดงเฉพาะช่วงที่ต้องตรวจทาน</span></label>
+            <span class="counter" id="segCounter"></span>
+          </div>
+          <p class="hint" style="margin:0 0 8px">ดับเบิลคลิกที่ข้อความเพื่อแก้คำ — ระบบจะถามว่าจะแทนที่คำเดียวกันในทุกช่วงหรือไม่</p>
+          <div class="corr-panel" id="corrPanel" hidden></div>
+          <div class="transcript" id="transcript"></div>
+        </div>
+
+        <div class="panel" data-panel="speakers">
+          <div class="panel-head">
+            <h3>ผู้สนทนาที่ตรวจพบ</h3>
+            <div class="panel-actions">
+              <label class="inline-field">จำนวนผู้พูด
+                <select id="kSelect">
+                  <option value="0">อัตโนมัติ (แนะนำ)</option>
+                  <option value="2">2 คน</option>
+                  <option value="3">3 คน</option>
+                  <option value="4">4 คน</option>
+                </select>
+              </label>
+              <button class="btn primary small" id="diarizeBtn" type="button">เดาผู้พูดอัตโนมัติ</button>
+            </div>
+          </div>
+          <p class="warn-box" id="diarWarn"></p>
+          <div class="speaker-list" id="speakerList"></div>
+        </div>
+
+        <div class="panel" data-panel="summary">
+          <div class="summary-actions">
+            <button class="btn ghost small" data-summary="raw" type="button">ข้อความเต็ม</button>
+            <button class="btn ghost small active" data-summary="brief" type="button">สรุปย่อ</button>
+            <button class="btn ghost small" data-summary="full" type="button">สรุปเชิงลึก</button>
+            <span class="spacer"></span>
+            <button class="btn primary small" id="aiSummaryBtn" type="button">สรุปด้วย AI ภายใน</button>
+          </div>
+          <div class="summary-body" id="summaryBody"></div>
+        </div>
+
+        <div class="panel" data-panel="export">
+          <h3>ดาวน์โหลดผลลัพธ์</h3>
+          <div class="export-grid">
+            <a class="export-card" data-fmt="txt"><strong>TXT</strong><span>ข้อความล้วน</span></a>
+            <a class="export-card" data-fmt="srt"><strong>SRT</strong><span>คำบรรยายใต้ภาพ</span></a>
+            <a class="export-card" data-fmt="vtt"><strong>VTT</strong><span>คำบรรยายเว็บ</span></a>
+            <a class="export-card" data-fmt="json"><strong>JSON</strong><span>ข้อมูลเต็ม + ผู้พูด</span></a>
+            <a class="export-card" data-fmt="md"><strong>Markdown</strong><span>เอกสารพร้อมตรวจทาน</span></a>
+            <a class="export-card" id="printCard"><strong>PDF</strong><span>พิมพ์เป็นเอกสารราชการ</span></a>
+          </div>
+          <p class="hint">ไฟล์ทั้งหมดสร้างจากข้อความที่ถอดไว้ในเครื่อง ไม่ผ่านเครือข่ายภายนอก</p>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div class="toast" id="toast" hidden></div>
+<div class="spk-menu" id="spkMenu" hidden></div>
+
+<div class="modal-backdrop" id="corrModal" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="corrModalTitle">
+    <h3 id="corrModalTitle">พบคำที่แก้ไข — แทนที่ในทุกช่วงด้วย?</h3>
+    <p class="hint" id="corrModalHint">ติ๊กเฉพาะคู่คำที่ต้องการแทนที่ในทุกช่วง ช่องที่ไม่ได้ติ๊กจะบันทึกเฉพาะช่วงที่กำลังแก้</p>
+    <div class="corr-pairs" id="corrPairs"></div>
+    <div class="modal-actions">
+      <button class="btn ghost small" id="corrModalCancel" type="button">ยกเลิกทั้งหมด</button>
+      <button class="btn ghost small" id="corrModalSegOnly" type="button">บันทึกเฉพาะช่วงนี้</button>
+      <button class="btn primary small" id="corrModalApply" type="button">แทนที่ตามที่เลือก</button>
+    </div>
+  </div>
+</div>
+
+<script src="/app.js"></script>
+</body>
+</html>
